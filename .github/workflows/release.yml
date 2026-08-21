@@ -1,0 +1,45 @@
+name: release
+
+# Cut a release by pushing a tag:
+#   npm version patch && git push --follow-tags
+on:
+  push:
+    tags: ['v*']
+
+# No NPM_TOKEN anywhere: the publish authenticates over OIDC as a trusted
+# publisher, which also stamps the release with provenance for free.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm >= 11.5.1. The runner image ships a new
+      # enough npm today; upgrading keeps an image rollback from breaking auth.
+      - run: npm install -g npm@latest
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Tag must match package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(jq -r .version package.json)"
+          test "$tag" = "$pkg" || {
+            echo "::error::tag v$tag does not match package.json $pkg"
+            exit 1
+          }
+
+      - run: pnpm typecheck
+
+      # prepublishOnly cleans and rebuilds dist, so there is no build step here.
+      - run: npm publish

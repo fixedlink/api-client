@@ -1,0 +1,44 @@
+{
+  "name": "@fixedlink/api-client",
+  "version": "0.1.1",
+  "description": "Typed client for the FixedLink REST API.",
+  "license": "MIT",
+  "homepage": "https://fixed.link/docs/api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fixedlink/api-client.git"
+  },
+  "bugs": "https://github.com/fixedlink/api-client/issues",
+  "keywords": [
+    "fixedlink",
+    "url-shortener",
+    "api-client"
+  ],
+  "packageManager": "pnpm@11.22.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "prepublishOnly": "pnpm clean && pnpm build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
